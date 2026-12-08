@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Practica la división tradicional</title>
+  <style>
+    /* ============ Variables de diseño ============ */
+    :root{
+      /* Color */
+      --blue-700:#1d4ed8; --blue-600:#2563eb; --blue-100:#dbeafe; --blue-50:#eff6ff;
+      --violet-700:#6d28d9; --violet-600:#7c3aed; --violet-100:#ede9fe; --violet-50:#f5f3ff;
+      --green-700:#15803d; --green-600:#16a34a; --green-100:#dcfce7; --green-50:#f0fdf4;
+      --orange-700:#c2410c; --orange-500:#f97316; --orange-100:#ffedd5; --orange-50:#fff7ed;
+      --red-600:#dc2626; --red-100:#fee2e2; --red-50:#fef2f2;
+      --ink:#0f172a; --ink-2:#334155; --muted:#64748b;
+      --line:#e2e8f0; --line-2:#cbd5e1;
+      --bg:#f4f7fb; --surface:#ffffff; --surface-2:#f8fafc;
+      --accent:var(--blue-600); --accent-soft:var(--blue-50); --accent-line:var(--blue-100);
+
+      /* Forma */
+      --r-sm:10px; --r-md:14px; --r-lg:20px; --r-pill:999px;
+      --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+      --shadow-md:0 4px 16px rgba(15,23,42,.07);
+      --shadow-lg:0 10px 30px rgba(15,23,42,.10);
+
+      /* Espaciado */
+      --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+
+      /* Tipografía */
+      --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+      /* División */
+      --cell:52px;
+      --gap:8px;
+      --bar:#1e293b;
+    }
+    body[data-mode="practice"]{ --accent:var(--violet-600); --accent-soft:var(--violet-50); --accent-line:var(--violet-100); }
+    body[data-mode="exam"]{ --accent:var(--orange-500); --accent-soft:var(--orange-50); --accent-line:var(--orange-100); }
+
+    *{ box-sizing:border-box; }
+    [hidden]{ display:none !important; }
+    html{ -webkit-text-size-adjust:100%; }
+    body{
+      margin:0;
+      font-family:var(--font);
+      font-size:16px;
+      line-height:1.5;
+      color:var(--ink);
+      background:var(--bg);
+      padding: var(--sp-5) var(--sp-5) var(--sp-6);
+    }
+    .app{ width:100%; max-width:1450px; margin:0 auto; display:flex; flex-direction:column; gap:var(--sp-5); }
+    h1,h2,h3,p{ margin:0; }
+
+    /* ============ Cabecera ============ */
+    .hero{
+      position:relative; overflow:hidden;
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-3) var(--sp-5);
+      padding: var(--sp-4) var(--sp-5);
+      border-radius:var(--r-lg);
+      color:#fff;
+      background:linear-gradient(120deg, var(--blue-700), var(--blue-600) 60%, #4f7cf0);
+      box-shadow:var(--shadow-md);
+    }
+    .hero::after{
+      content:"÷  ×  +  −";
+      position:absolute; right:24px; top:50%; transform:translateY(-50%);
+      font-size:54px; font-weight:700; letter-spacing:.35em; white-space:pre;
+      color:rgba(255,255,255,.10); pointer-events:none;
+    }
+    .brand{ display:flex; align-items:center; gap:var(--sp-4); position:relative; z-index:1; }
+    .logo{
+      width:52px; height:52px; border-radius:15px; flex:none;
+      background:#fff; color:var(--blue-600);
+      display:grid; place-items:center; box-shadow:var(--shadow-md);
+    }
+    .logo svg{ width:30px; height:30px; }
+    .hero h1{ font-size:clamp(22px, 2.6vw, 32px); font-weight:800; letter-spacing:-.01em; line-height:1.15; }
+    .hero .sub{ margin-top:2px; font-size:clamp(14px,1.4vw,16px); color:rgba(255,255,255,.88); font-weight:500; }
+    .signature{ position:relative; z-index:1; font-size:12.5px; color:rgba(255,255,255,.78); max-width:340px; text-align:right; }
+
+    /* ============ Tarjetas de modalidad ============ */
+    .tabs{ display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--sp-4); }
+    .tab{
+      --tab:var(--blue-600); --tab-soft:var(--blue-50);
+      position:relative; display:flex; align-items:center; gap:var(--sp-4); text-align:left;
+      padding:var(--sp-4) var(--sp-5);
+      border:2px solid var(--line); border-radius:var(--r-lg);
+      background:var(--surface); color:var(--ink);
+      box-shadow:var(--shadow-sm); cursor:pointer; font:inherit;
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+    }
+    .tab[data-mode="practice"]{ --tab:var(--violet-600); --tab-soft:var(--violet-50); }
+    .tab[data-mode="exam"]{ --tab:var(--orange-500); --tab-soft:var(--orange-50); }
+    .tab:hover{ transform:translateY(-2px); box-shadow:var(--shadow-md); border-color:var(--line-2); }
+    .tab:focus-visible{ outline:3px solid var(--blue-100); outline-offset:2px; }
+    .tab-icon{
+      flex:none; width:52px; height:52px; border-radius:16px; display:grid; place-items:center;
+      background:var(--tab-soft); color:var(--tab); transition:background-color .18s, color .18s;
+    }
+    .tab-icon svg{ width:26px; height:26px; }
+    .tab-text{ display:flex; flex-direction:column; min-width:0; }
+    .tab-title{ font-size:18px; font-weight:800; line-height:1.2; }
+    .tab-desc{ font-size:14px; color:var(--muted); margin-top:2px; }
+    .tab::after{
+      content:""; position:absolute; right:16px; top:16px; width:22px; height:22px; border-radius:50%;
+      border:2px solid var(--line-2); background:#fff;
+      transition:background .18s, border-color .18s;
+    }
+    .tab[aria-selected="true"]{ border-color:var(--tab); background:var(--tab-soft); box-shadow:var(--shadow-md); }
+    .tab[aria-selected="true"] .tab-icon{ background:var(--tab); color:#fff; }
+    .tab[aria-selected="true"]::after{
+      border-color:var(--tab);
+      background:var(--tab) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/70% no-repeat;
+    }
+
+    /* ============ Tarjetas genéricas ============ */
+    .card{
+      background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+      box-shadow:var(--shadow-md); padding:var(--sp-5);
+    }
+    .card-title{ font-size:18px; font-weight:800; letter-spacing:-.005em; }
+    .modeIntro{ color:var(--muted); font-size:15px; margin-top:2px; }
+
+    /* ============ Configuración ============ */
+    .config-head{ margin-bottom:var(--sp-4); }
+    .fields{ display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:var(--sp-4); }
+    .field{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+    label, .lbl{ font-size:13px; font-weight:700; color:var(--ink-2); letter-spacing:.01em; }
+    select{
+      width:100%; min-height:46px; padding:10px 40px 10px 14px;
+      font:inherit; font-size:15px; font-weight:600; color:var(--ink);
+      border:1.5px solid var(--line-2); border-radius:var(--r-md); background-color:var(--surface);
+      -webkit-appearance:none; appearance:none; cursor:pointer;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 12px center; background-size:18px;
+      transition:border-color .15s, box-shadow .15s;
+    }
+    select:hover:not(:disabled){ border-color:var(--accent); }
+    select:focus-visible{ outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-line); }
+    select:disabled{ opacity:.55; cursor:not-allowed; background-color:var(--surface-2); }
+    .note{
+      margin-top:var(--sp-3); padding:10px 14px; border-radius:var(--r-md);
+      background:var(--accent-soft); color:var(--ink-2); font-size:14px; border-left:4px solid var(--accent);
+    }
+
+    .manual{
+      margin-top:var(--sp-4); padding:var(--sp-4) var(--sp-5); border-radius:var(--r-md);
+      background:var(--surface-2); border:1px dashed var(--line-2);
+      display:flex; flex-wrap:wrap; gap:var(--sp-4) var(--sp-6); align-items:flex-start;
+    }
+    .digits{ display:flex; gap:var(--sp-2); align-items:center; flex-wrap:wrap; margin-top:6px; }
+    .digit{
+      width:52px; height:56px; padding:0; text-align:center;
+      font-family:var(--mono); font-size:26px; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--line-2); border-radius:12px; background:#fff; outline:none;
+      transition:border-color .15s, box-shadow .15s, transform .12s;
+    }
+    .digit:focus{ border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-line); transform:translateY(-1px); }
+    .digit::placeholder{ color:var(--line-2); }
+
+    /* ============ Botones ============ */
+    .actions{ display:flex; flex-wrap:wrap; gap:var(--sp-3); align-items:center; margin-top:var(--sp-5); }
+    button{ font-family:inherit; touch-action:manipulation; }
+    .btn, .btn-main, .btn-blue, .btn-danger, .btn-green, .btn-purple{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      min-height:46px; padding:10px 18px;
+      font-size:15px; font-weight:700; line-height:1.2;
+      border:1.5px solid var(--line-2); border-radius:var(--r-md);
+      background:var(--surface); color:var(--ink-2); cursor:pointer; box-shadow:none;
+      transition:transform .12s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, color .15s;
+    }
+    .btn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:var(--shadow-md); border-color:var(--accent); color:var(--accent); }
+    .btn:active:not(:disabled){ transform:translateY(0) scale(.98); box-shadow:none; }
+    .btn:focus-visible{ outline:3px solid var(--accent-line); outline-offset:2px; }
+    .btn:disabled{ opacity:.45; cursor:not-allowed; }
+    .btn svg{ width:18px; height:18px; flex:none; }
+
+    .btn-primary, .btn-main{
+      min-height:52px; padding:12px 26px; font-size:17px;
+      color:#fff; background:var(--accent); border-color:var(--accent);
+      box-shadow:0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .btn-primary:hover:not(:disabled), .btn-main:hover:not(:disabled){ color:#fff; filter:brightness(1.08); border-color:var(--accent); }
+    .btn-soft{ background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent); }
+    .btn-warn{ color:var(--orange-700); border-color:#fed7aa; background:var(--orange-50); }
+    .btn-warn:hover:not(:disabled){ color:var(--orange-700); border-color:var(--orange-500); }
+    .btn-ghost{ border-color:transparent; background:transparent; color:var(--muted); }
+    .btn-ghost:hover:not(:disabled){ color:var(--red-600); border-color:var(--red-100); background:var(--red-50); box-shadow:none; }
+    .btn-blue{ color:var(--blue-700); background:var(--blue-50); border-color:var(--blue-100); }
+    .btn-danger{ color:var(--red-600); background:var(--red-50); border-color:var(--red-100); }
+    .btn-blue:hover:not(:disabled), .btn-danger:hover:not(:disabled){ filter:brightness(.97); transform:translateY(-1px); }
+    .actions .spacer{ flex:1; }
+
+    /* ============ Zona de trabajo ============ */
+    .workspace{ display:grid; grid-template-columns:minmax(300px, 400px) minmax(0, 1fr); gap:var(--sp-5); align-items:start; }
+
+    /* Asistente */
+    .guide{
+      position:sticky; top:var(--sp-4);
+      background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+      box-shadow:var(--shadow-md); padding:var(--sp-5); overflow:hidden;
+    }
+    .guide::before{ content:""; position:absolute; left:0; right:0; top:0; height:5px; background:var(--accent); }
+    .guideTop{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); flex-wrap:wrap; }
+    .who{ display:flex; align-items:center; gap:10px; font-weight:700; color:var(--ink-2); font-size:14px; }
+    .avatar{
+      width:36px; height:36px; border-radius:12px; display:grid; place-items:center;
+      background:var(--accent-soft); color:var(--accent);
+    }
+    .avatar svg{ width:20px; height:20px; }
+    #timer{ font-size:13px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .gHead{ margin-top:var(--sp-4); }
+    .badge{
+      display:inline-block; font-size:22px; font-weight:800; letter-spacing:-.01em; color:var(--accent); line-height:1.2;
+    }
+    .progress{ height:12px; border-radius:var(--r-pill); background:var(--line); margin:10px 0 var(--sp-4); overflow:hidden; }
+    .progress > i{
+      display:block; height:100%; width:0; border-radius:inherit;
+      background:linear-gradient(90deg, var(--green-600), #4ade80);
+      transition:width .45s cubic-bezier(.2,.8,.2,1);
+    }
+    #instruction{
+      font-size:18px; line-height:1.55; color:var(--ink);
+      padding:var(--sp-4); border-radius:var(--r-md); background:var(--surface-2); border:1px solid var(--line);
+    }
+    #instruction strong{ color:var(--accent); }
+    .help{
+      margin-top:var(--sp-3); padding:12px 14px; border-radius:var(--r-md);
+      background:var(--orange-50); border-left:4px solid var(--orange-500);
+      color:#7c2d12; font-size:16px; font-weight:600; animation:slideIn .25s ease;
+    }
+    .guide .mood{
+      margin-top:var(--sp-3); padding:10px 14px; border-radius:var(--r-pill);
+      background:var(--green-50); color:var(--green-700); font-weight:700; font-size:15px; text-align:center;
+    }
+
+    /* Tarjeta de la división */
+    .work{ padding:var(--sp-5); min-width:0; }
+    .work-head{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-3); flex-wrap:wrap; margin-bottom:var(--sp-3); }
+    .work-head .hint{ font-size:14px; color:var(--muted); }
+    .divisionWrap{ overflow:auto; min-height:260px; transition:box-shadow .4s, border-color .4s; }
+    .divisionWrap.done{ border-color:var(--green-600); animation:celebrate 1.1s ease; }
+    #divisionArea:empty::before{
+      content:"Aquí aparecerá tu división."; display:grid; place-items:center; min-height:200px;
+      color:var(--muted); font-size:16px; border:2px dashed var(--line); border-radius:var(--r-md);
+    }
+
+    .layout{
+      display:grid; grid-template-columns:auto 14px auto; align-items:start; gap:10px;
+      padding:var(--sp-3) var(--sp-3) var(--sp-2); width:max-content; max-width:none; margin:0 auto;
+    }
+    .vbar{ position:relative; align-self:stretch; min-height:calc(var(--cell) * 3); }
+    .vbar::before{
+      content:""; position:absolute; left:50%; top:0; bottom:0; width:4px; transform:translateX(-50%);
+      background:var(--bar); border-radius:3px;
+    }
+    .leftGrid, .rightGrid{
+      display:grid; gap:var(--gap); grid-auto-rows:var(--cell);
+      align-items:center; justify-items:center; align-content:start;
+      font-family:var(--mono); font-weight:700; font-size:calc(var(--cell) * .54); color:var(--ink);
+      font-variant-numeric:tabular-nums;
+    }
+    .cell{ width:var(--cell); height:var(--cell); display:flex; align-items:center; justify-content:center; user-select:none; }
+    .cell.startdigit{ background:var(--orange-50); border-radius:12px; box-shadow:inset 0 0 0 1.5px #fed7aa; }
+    .minus{
+      width:var(--cell); height:var(--cell); display:flex; align-items:center; justify-content:center;
+      color:var(--violet-600); font-weight:700; font-size:calc(var(--cell) * .6); user-select:none;
+    }
+    .uline{ width:calc(100% + var(--gap)); flex:none; height:0; border-top:3px solid var(--bar); border-radius:2px; }
+    .uline.faint{ opacity:.35; border-top-width:2px; }
+    .divisorLine{ width:calc(100% + var(--gap)); flex:none; height:0; border-top:5px solid var(--bar); border-radius:3px; }
+
+    .workinp{
+      width:calc(var(--cell) - 2px); height:calc(var(--cell) - 2px); padding:0; text-align:center;
+      font-family:var(--mono); font-weight:700; font-size:max(20px, calc(var(--cell) * .54)); color:var(--ink);
+      border:2px solid var(--line-2); border-radius:12px; background:#fff; outline:none;
+      transition:border-color .15s, box-shadow .15s, background-color .15s, transform .12s;
+    }
+    .workinp:focus, .workinp.current{
+      border-color:var(--blue-600); background:var(--blue-50); box-shadow:0 0 0 4px rgba(37,99,235,.18);
+    }
+    .workinp.current{ animation:pulse 1.8s ease-in-out infinite; }
+    .workinp[disabled]{ cursor:default; color:var(--ink); -webkit-text-fill-color:var(--ink); opacity:1; }
+    .workinp:not(.ok)[disabled]{ background:var(--surface-2); border-color:var(--line); }
+    .workinp.ok, .workinp.ok[disabled]{
+      background:var(--green-50); border-color:#86efac; color:var(--green-700); -webkit-text-fill-color:var(--green-700);
+      animation:pop .25s ease; box-shadow:none;
+    }
+    .workinp.bad{
+      background:var(--red-50); border-color:#fca5a5; box-shadow:0 0 0 4px rgba(220,38,38,.12);
+      animation:shake .2s linear 0s 2;
+    }
+
+    .check{
+      margin:var(--sp-4) 0 0; padding:var(--sp-4) var(--sp-5); border-radius:var(--r-md);
+      background:var(--green-50); border:1.5px solid #86efac; color:var(--ink-2); font-weight:600;
+      animation:slideIn .35s ease;
+    }
+    .check .eq{ font-size:12.5px; color:var(--green-700); letter-spacing:.06em; font-weight:700; }
+    .check .eqNum{ font-family:var(--mono); font-size:clamp(20px, 2.4vw, 28px); margin:6px 0; color:var(--ink); }
+    .nextBar{ margin-top:var(--sp-4); display:flex; gap:var(--sp-3); flex-wrap:wrap; }
+    .nextBar:empty, .nextBar:has(> [hidden]:only-child){ display:none; }
+
+    /* ============ Resultados de la prueba ============ */
+    #examResults{ animation:slideIn .3s ease; }
+    #examResults h2{ font-size:20px; }
+    .bigScore{ font-size:48px; font-weight:800; font-family:var(--mono); color:var(--accent); line-height:1.2; }
+    table.res{ width:100%; border-collapse:collapse; margin-top:var(--sp-3); font-size:15px; }
+    table.res th{ font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+    table.res th, table.res td{ border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; }
+    .tag-ok{ color:var(--green-700); font-weight:700; }
+    .tag-bad{ color:var(--red-600); font-weight:700; }
+
+    /* ============ Estadísticas ============ */
+    .stats-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); flex-wrap:wrap; }
+    .stats-head .hint{ color:var(--muted); font-size:14px; margin-top:2px; }
+    .stats{ display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--sp-3); margin-top:var(--sp-4); }
+    .stat{
+      --c:var(--blue-600); --c-soft:var(--blue-50);
+      position:relative; padding:var(--sp-4); border-radius:var(--r-md);
+      background:var(--c-soft); border:1px solid transparent;
+      display:flex; flex-direction:column; gap:2px;
+    }
+    .stat.ok{ --c:var(--green-600); --c-soft:var(--green-50); }
+    .stat.err{ --c:var(--red-600); --c-soft:var(--red-50); }
+    .stat.pct{ --c:var(--violet-600); --c-soft:var(--violet-50); }
+    .stat.time{ --c:var(--orange-700); --c-soft:var(--orange-50); }
+    .stat .ico{ width:20px; height:20px; stroke:var(--c); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; margin-bottom:4px; }
+    .stat b{ font-size:32px; line-height:1.1; font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink); }
+    .stat span{ font-size:13px; font-weight:600; color:var(--ink-2); }
+    ol.hist{ margin:var(--sp-2) 0 0; padding-left:22px; font-size:14.5px; color:var(--ink-2); }
+    hr.sep{ border:none; border-top:1px solid var(--line); margin:var(--sp-4) 0; }
+
+    /* ============ Animaciones ============ */
+    @keyframes shake{ 0%{transform:translateX(0)} 50%{transform:translateX(-3px)} 100%{transform:translateX(3px)} }
+    @keyframes pop{ 0%{transform:scale(.88)} 60%{transform:scale(1.08)} 100%{transform:scale(1)} }
+    @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 4px rgba(37,99,235,.18); } 50%{ box-shadow:0 0 0 7px rgba(37,99,235,.10); } }
+    @keyframes slideIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+    @keyframes celebrate{ 0%{ box-shadow:0 0 0 0 rgba(22,163,74,.45); } 100%{ box-shadow:0 0 0 22px rgba(22,163,74,0); } }
+    .enter{ animation:slideIn .28s ease; }
+
+    /* ============ Responsive ============ */
+    @media (max-width:1100px){
+      .workspace{ grid-template-columns:1fr; }
+      .guide{ position:static; }
+      .stats{ grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
+      .signature{ text-align:left; }
+    }
+    @media (max-width:760px){
+      body{ padding:var(--sp-3) var(--sp-3) var(--sp-5); }
+      .app{ gap:var(--sp-4); }
+      .hero{ padding:var(--sp-4); }
+      .hero::after{ display:none; }
+      .logo{ width:44px; height:44px; }
+      .tabs{ grid-template-columns:1fr; gap:var(--sp-2); }
+      .tab{ padding:var(--sp-3) var(--sp-4); }
+      .tab-icon{ width:44px; height:44px; }
+      .card, .guide, .work{ padding:var(--sp-4); }
+      .fields{ grid-template-columns:1fr 1fr; gap:var(--sp-3); }
+      .actions .btn, .actions .btn-main{ flex:1 1 calc(50% - var(--sp-3)); }
+      .actions .btn-primary{ flex:1 1 100%; order:-1; }
+      .digit{ width:46px; height:52px; }
+      #instruction{ font-size:17px; }
+      .stats{ grid-template-columns:1fr 1fr; }
+      .stat b{ font-size:26px; }
+    }
+    @media (max-width:420px){
+      .fields{ grid-template-columns:1fr; }
+    }
+    @media (prefers-reduced-motion: reduce){
+      *, *::before, *::after{ animation:none !important; transition:none !important; }
+    }
+  </style>
+</head>
+
+<body data-mode="learn">
+  <div class="app">
+    <header class="hero">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="5.5" r="1.6" fill="currentColor"/><path d="M5 12h14"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <h1>Practica la división tradicional</h1>
+          <p class="sub">Aprende, practica y domina las divisiones</p>
+        </div>
+      </div>
+      <div class="signature">Material didáctico creado por Sergio Jodral, profesor de Matemáticas, usando IA</div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Modalidades de la actividad">
+      <button class="tab" role="tab" id="tabLearn" data-mode="learn" aria-selected="true" type="button">
+        <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+        <span class="tab-text"><span class="tab-title">Aprende a dividir</span><span class="tab-desc">Con ayuda paso a paso</span></span>
+      </button>
+      <button class="tab" role="tab" id="tabPractice" data-mode="practice" aria-selected="false" type="button">
+        <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+        <span class="tab-text"><span class="tab-title">Practica</span><span class="tab-desc">Divisiones automáticas para entrenar</span></span>
+      </button>
+      <button class="tab" role="tab" id="tabExam" data-mode="exam" aria-selected="false" type="button">
+        <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><path d="M8.2 13.9L7 23l5-3 5 3-1.2-9.1"/></svg></span>
+        <span class="tab-text"><span class="tab-title">Ponte a prueba</span><span class="tab-desc">Sin ayudas y con puntuación</span></span>
+      </button>
+    </nav>
+
+    <section class="card config" aria-label="Controles">
+      <div class="config-head">
+        <h2 class="card-title">Configura tu actividad</h2>
+        <p class="modeIntro" id="modeIntro"></p>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="level">Nivel</label>
+          <select id="level">
+            <option value="1">1 · Iniciación</option>
+            <option value="2">2 · Consolidación</option>
+            <option value="3">3 · Dominio</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="divisorLen">Divisor</label>
+          <select id="divisorLen">
+            <option value="0">Según el nivel</option>
+            <option value="1">1 cifra</option>
+            <option value="2">2 cifras</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="dividendLen">Dividendo</label>
+          <select id="dividendLen">
+            <option value="0">Según el nivel</option>
+            <option value="2">2 cifras</option>
+            <option value="3">3 cifras</option>
+            <option value="4">4 cifras</option>
+            <option value="5">5 cifras</option>
+            <option value="6">6 cifras</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="kind">Tipo de división</label>
+          <select id="kind">
+            <option value="any">Exactas e inexactas</option>
+            <option value="exact">Solo exactas</option>
+            <option value="inexact">Solo inexactas</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="workMode">¿Qué quieres escribir?</label>
+          <select id="workMode" title="Elige si quieres escribir la resta completa o solo el resultado de la resta">
+            <option value="full" selected>Resta completa (con − y producto)</option>
+            <option value="result">Solo el resultado de la resta</option>
+          </select>
+        </div>
+
+        <div class="field" data-modes="exam" hidden>
+          <label for="examCount">Divisiones de la prueba</label>
+          <select id="examCount">
+            <option value="5">5 divisiones</option>
+            <option value="10">10 divisiones</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="note" id="levelInfo"></p>
+
+      <div id="manualBox" data-modes="learn">
+        <div class="manual">
+          <div>
+            <span class="lbl" id="lblDividend">Dividendo (cifra a cifra)</span>
+            <div class="digits" id="dividendInputs" role="group" aria-labelledby="lblDividend"></div>
+          </div>
+          <div>
+            <span class="lbl" id="lblDivisor">Divisor (cifra a cifra)</span>
+            <div class="digits" id="divisorInputs" role="group" aria-labelledby="lblDivisor"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btnStart" data-modes="learn" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Empezar
+        </button>
+        <button class="btn btn-primary" id="btnStartExam" data-modes="exam" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Empezar la prueba
+        </button>
+        <button class="btn btn-soft" id="btnRandom" data-modes="learn practice" type="button">Aleatorio</button>
+        <button class="btn" id="btnBuild" data-modes="learn" type="button">Crear plantilla</button>
+        <button class="btn btn-warn" id="btnShowSolution" data-modes="learn practice" type="button">Ver solución</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" id="btnResetAll" data-modes="learn" type="button">Reiniciar</button>
+        <button class="btn btn-ghost" id="btnAbortExam" data-modes="exam" type="button" hidden>Abandonar la prueba</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="guide" id="guide">
+        <div class="guideTop">
+          <div class="who">
+            <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+            Tu guía
+          </div>
+          <span id="timer" aria-hidden="true"></span>
+        </div>
+        <div class="gHead"><span class="badge" id="progressText">Paso 0</span></div>
+        <div class="progress"><i id="progressFill"></i></div>
+        <div id="instruction" aria-live="polite"></div>
+        <div class="help" id="help" role="status" hidden></div>
+        <div class="mood" id="mood">¡Vamos a por ello!</div>
+      </div>
+
+      <div class="card work">
+        <div class="work-head">
+          <h2 class="card-title">Tu división</h2>
+          <span class="hint">Completa la casilla resaltada; las demás se irán abriendo en orden.</span>
+        </div>
+        <div class="divisionWrap" id="divisionWrap">
+          <div id="divisionArea"></div>
+        </div>
+        <div class="check" id="checkBox" hidden></div>
+        <div class="nextBar"><button class="btn btn-primary" id="btnNext" type="button" hidden>Siguiente</button></div>
+      </div>
+    </section>
+
+    <section class="card" id="examResults" aria-live="polite" hidden></section>
+
+    <section class="card" id="statsPanel" aria-label="Resultados de la sesión">
+      <div class="stats-head">
+        <div>
+          <h2 class="card-title">Tus resultados de hoy</h2>
+          <p class="hint">Cuentan las divisiones de «Practica» y de «Ponte a prueba» mientras no cierres la página.</p>
+        </div>
+        <button class="btn btn-ghost" id="btnClearStats" type="button">Borrar resultados</button>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <b id="stDone">0</b><span>Divisiones realizadas</span>
+        </div>
+        <div class="stat ok">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+          <b id="stOk">0</b><span>Correctas (sin fallos)</span>
+        </div>
+        <div class="stat err">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+          <b id="stErr">0</b><span>Errores cometidos</span>
+        </div>
+        <div class="stat pct">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+          <b id="stPct">–</b><span>Porcentaje de éxito</span>
+        </div>
+        <div class="stat time">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <b id="stTime">0:00</b><span>Tiempo empleado</span>
+        </div>
+      </div>
+      <div id="testHistoryBox" hidden>
+        <hr class="sep">
+        <strong>Pruebas realizadas</strong>
+        <ol class="hist" id="testHistory"></ol>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    const el = (tag, cls, txt) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (txt !== undefined) n.textContent = txt;
+      return n;
+    };
+
+    // <LOGIC>
+    /* ====================== LÓGICA MATEMÁTICA (sin DOM) ====================== */
+    const LEVELS = {
+      1: { name: "Iniciación",    divLens: [1],    ddLens: [2, 3],
+           info: "Divisor de 1 cifra, dividendos de 2 y 3 cifras, sin ceros en el cociente. Empieza con muchas divisiones exactas." },
+      2: { name: "Consolidación", divLens: [1, 2], ddLens: [3, 4],
+           info: "Divisor de 1 o 2 cifras, dividendos de 3 y 4 cifras, con restos intermedios y ceros en el cociente." },
+      3: { name: "Dominio",       divLens: [1, 2], ddLens: [4, 5, 6],
+           info: "Divisor de 1 o 2 cifras, dividendos de 4 a 6 cifras, ceros en el cociente y primeros números parciales de varias cifras." }
+    };
+    const PLACES = ["unidades","decenas","centenas","unidades de millar","decenas de millar","centenas de millar"];
+    const placeName = (pos) => PLACES[pos] || "cifras";
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    function computeDivision(dividendStr, divisorStr){
+      const digits = dividendStr.split("").map(Number);
+      const divisor = Number(divisorStr);
+      const n = digits.length;
+
+      let rem = 0;
+      const steps = [];
+      for (let i = 0; i < n; i++){
+        const partial = rem * 10 + digits[i];
+        const q = Math.floor(partial / divisor);
+        const prod = q * divisor;
+        rem = partial - prod;
+        steps.push({ i, partial, q, prod, rem });
+      }
+
+      let startIndex = steps.findIndex(s => s.partial >= divisor);
+      const tooSmall = startIndex === -1;
+      if (tooSmall) startIndex = n - 1;
+
+      return {
+        dividendStr, digits, divisorStr, divisor, steps, startIndex, tooSmall,
+        quotient: steps.slice(startIndex).map(s => s.q).join(""),
+        remainder: steps[n - 1].rem,
+        hasZeroInQuotient: steps.slice(startIndex + 1).some(s => s.q === 0),
+        hasIntermediateRemainder: steps.slice(startIndex, n - 1).some(s => s.rem > 0)
+      };
+    }
+
+    // Plan de casillas: filas de la parte izquierda, cociente y orden en que se desbloquean.
+    function buildPlan(model, subMode){
+      const n = model.digits.length;
+      const leftCols = n + 1;
+      const rows = [];
+      const newRow = () => { const r = new Array(leftCols).fill(null); rows.push(r); return r; };
+      const order = [];
+      const quotient = [];
+      let openRow = null;
+
+      const input = (spec) => ({ type: "input", spec });
+
+      for (let s = model.startIndex; s < n; s++){
+        const st = model.steps[s];
+        const i = st.i;
+        const hasNext = s < n - 1;
+        const kind = st.q > 0 ? "normal" : (s === model.startIndex ? "small" : "zero");
+
+        const qSpec = { role: "q", kind, step: s, st, expected: String(st.q), col: s - model.startIndex, pos: 0, last: s === n - 1 };
+        quotient.push(qSpec);
+        order.push(qSpec);
+
+        if (kind === "normal"){
+          const prodStr = String(st.prod);
+          const startCol = 1 + (i - prodStr.length + 1);
+          const endCol = 1 + i;
+
+          // En «solo resultado» no se reserva fila para el producto: solo la línea discreta.
+          const prodRow = subMode === "full" ? newRow() : null;
+          const lineRow = newRow();
+          if (subMode === "full"){
+            prodRow[startCol - 1] = { type: "minus" };
+            const specs = [];
+            for (let c = startCol; c <= endCol; c++){
+              const spec = { role: "p", kind, step: s, st, expected: prodStr[c - startCol], col: c, pos: endCol - c, last: s === n - 1 };
+              prodRow[c] = input(spec);
+              specs.push(spec);
+            }
+            order.push(...specs.reverse());
+            for (let c = startCol - 1; c <= endCol; c++) lineRow[c] = { type: "line" };
+          } else {
+            for (let c = startCol; c <= endCol; c++) lineRow[c] = { type: "line", faint: true };
+          }
+
+          const remStr = String(st.rem);
+          const remStart = 1 + (i - remStr.length + 1);
+          const remRow = newRow();
+          const rSpecs = [];
+          for (let c = remStart; c <= endCol; c++){
+            const spec = { role: "r", kind, step: s, st, expected: remStr[c - remStart], col: c, pos: endCol - c, last: s === n - 1 };
+            remRow[c] = input(spec);
+            rSpecs.push(spec);
+          }
+          order.push(...rSpecs.reverse());
+          openRow = remRow;
+        }
+
+        if (hasNext && kind !== "small"){
+          const spec = { role: "down", kind, step: s, st, expected: String(model.digits[i + 1]), col: 1 + i + 1, pos: 0, last: false };
+          openRow[spec.col] = input(spec);
+          order.push(spec);
+        }
+      }
+      return { rows, leftCols, quotient, order };
+    }
+
+    function generateExercise(opts){
+      const lv = LEVELS[opts.level] || LEVELS[1];
+      const avoid = opts.avoid || new Set();
+      const dvLen = Number(opts.divisorLen) || pick(lv.divLens);
+      const ddLen = Math.max(Number(opts.dividendLen) || pick(lv.ddLens), dvLen);
+
+      let wantExact;
+      if (opts.kind === "exact") wantExact = true;
+      else if (opts.kind === "inexact") wantExact = false;
+      else {
+        const p = opts.level === 1 ? clamp(0.8 - 0.1 * (opts.progress || 0), 0.3, 0.8) : 0.5;
+        wantExact = Math.random() < p;
+      }
+      const zeroWish = opts.level === 1 ? "no" : (Math.random() < (opts.level === 2 ? 0.4 : 0.5) ? "yes" : "any");
+      const multiWish = opts.level === 3 && Math.random() < 0.5;
+
+      const dMin = dvLen === 1 ? 2 : 10;
+      const dMax = dvLen === 1 ? 9 : 99;
+      const lo = Math.pow(10, ddLen - 1);
+      const hi = Math.pow(10, ddLen) - 1;
+
+      const candidate = () => {
+        const divisor = rnd(dMin, dMax);
+        let dividend;
+        if (wantExact){
+          const kMin = Math.ceil(lo / divisor), kMax = Math.floor(hi / divisor);
+          if (kMin > kMax) return null;
+          dividend = rnd(kMin, kMax) * divisor;
+        } else {
+          const r = rnd(1, divisor - 1);
+          const kMin = Math.max(1, Math.ceil((lo - r) / divisor)), kMax = Math.floor((hi - r) / divisor);
+          if (kMin > kMax) return null;
+          dividend = rnd(kMin, kMax) * divisor + r;
+        }
+        if (dividend < lo || dividend > hi || dividend < divisor) return null;
+        return { dividend: String(dividend), divisor: String(divisor) };
+      };
+
+      for (let t = 0; t < 6000; t++){
+        const c = candidate();
+        if (!c) continue;
+        const key = c.dividend + ":" + c.divisor;
+        if (avoid.has(key)) continue;
+        const m = computeDivision(c.dividend, c.divisor);
+        if (t < 4000){
+          if (zeroWish === "yes" && !m.hasZeroInQuotient) continue;
+        }
+        if (zeroWish === "no" && m.hasZeroInQuotient) continue;
+        if (t < 2500 && multiWish && m.startIndex < dvLen) continue;
+        return { ...c, key };
+      }
+      for (let t = 0; t < 2000; t++){
+        const c = candidate();
+        if (c) return { ...c, key: c.dividend + ":" + c.divisor };
+      }
+      return { dividend: String(lo + dMax), divisor: String(dMax), key: (lo + dMax) + ":" + dMax };
+    }
+    // </LOGIC>
+
+    /* ====================== ESTADO ====================== */
+    const S = {
+      mode: "learn",
+      cur: null,          // división en curso
+      exam: null,         // prueba en curso (o recién terminada)
+      session: { done: 0, correct: 0, errors: 0, ms: 0, tests: [] },
+      recentKeys: [],
+      practiceByLevel: { 1: 0, 2: 0, 3: 0 },
+      lastWorkMode: "full"
+    };
+
+    const fmtTime = (ms) => {
+      const s = Math.round(ms / 1000);
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    };
+
+    /* ====================== ENTRADA DE DÍGITOS ====================== */
+    function oneDigit(input){
+      input.inputMode = "numeric";
+      input.autocomplete = "off";
+      input.setAttribute("pattern", "[0-9]*");
+      input.addEventListener("input", () => {
+        const m = String(input.value ?? "").match(/[0-9]/g);
+        input.value = m ? m[m.length - 1] : "";
+      });
+      input.addEventListener("focus", () => { try { input.select(); } catch (e) {} });
+    }
+    function readDigits(container){
+      return [...container.querySelectorAll("input")].map(i => String(i.value || "").trim()).join("");
+    }
+
+    /* ====================== MENSAJES ====================== */
+    const PRAISE = ["¡Genial!","¡Muy bien!","¡Sigue así!","¡Qué bien!","¡Excelente!","¡Perfecto!"];
+    const ENCOURAGE = ["Casi…","No pasa nada, inténtalo otra vez","¡Ánimo!","Un pasito más","Con calma, tú puedes"];
+
+    function maybeMood(ok){
+      if (S.mode === "exam") return;
+      const mood = $("#mood");
+      if (ok){
+        if (Math.random() < 0.33) mood.textContent = pick(PRAISE);
+      } else if (Math.random() < 0.5){
+        mood.textContent = pick(ENCOURAGE);
+      }
+    }
+    function setGuide(html){ $("#instruction").innerHTML = html; }
+    function setHelp(text){
+      const h = $("#help");
+      h.textContent = text || "";
+      h.hidden = !text;
+    }
+
+    function instructionFor(cur, spec){
+      const m = cur.model, st = spec.st, d = m.divisor;
+      if (S.mode === "exam") return "Completa la casilla marcada.";
+
+      if (S.mode === "practice"){
+        return { q: "Escribe la cifra del <strong>cociente</strong>.",
+                 p: "Escribe el <strong>producto</strong> (de derecha a izquierda).",
+                 r: "Escribe el <strong>resultado de la resta</strong> (de derecha a izquierda).",
+                 down: "<strong>Baja</strong> la siguiente cifra." }[spec.role];
+      }
+
+      switch (spec.role){
+        case "q": {
+          if (spec.kind === "small")
+            return `El dividendo <strong>${m.dividendStr}</strong> es menor que el divisor <strong>${d}</strong>: el ${d} no cabe ni una vez. Escribe <strong>0</strong> en el cociente. El resto será ${m.dividendStr}.`;
+          if (spec.kind === "zero")
+            return `Tenemos <strong>${st.partial}</strong>, que es menor que ${d}: el ${d} <strong>no cabe ni una vez</strong>. Escribe un <strong>0</strong> en el cociente` +
+                   (spec.last ? `. Como ya no quedan más cifras, ese número es el resto.` : ` y después baja la siguiente cifra.`);
+          const intro = (spec.step === m.startIndex && m.startIndex > 0)
+            ? `Como ${m.steps[m.startIndex - 1].partial} es menor que ${d}, tomamos las primeras <strong>${m.startIndex + 1}</strong> cifras: <strong>${st.partial}</strong>. `
+            : "";
+          return `${intro}¿Cuántas veces cabe el <strong>${d}</strong> en <strong>${st.partial}</strong>? Escribe la cifra en el cociente.`;
+        }
+        case "p":
+          return `Multiplica el divisor por la cifra que has escrito en el cociente: <strong>${d} × ${st.q}</strong>. Escribe el producto empezando por la derecha.`;
+        case "r":
+          return (cur.sub === "result"
+              ? `Calcula <strong>${d} × ${st.q}</strong> y réstalo al número que teníamos (<strong>${st.partial}</strong>).`
+              : `Resta el producto al número que teníamos: <strong>${st.partial} − ${st.prod}</strong>.`) +
+            ` Escribe el resultado empezando por la derecha.` +
+            (spec.last ? ` Comprueba que el <strong>resto es menor que el divisor</strong> (${d}).` : "");
+        case "down":
+          return spec.kind === "zero"
+            ? `Ahora baja la siguiente cifra del dividendo junto al número que tenemos.`
+            : `Ahora <strong>baja la siguiente cifra</strong> del dividendo.`;
+      }
+      return "Continúa.";
+    }
+
+    function carryHint(d, q, pos){
+      const ds = String(d);
+      const dk = pos < ds.length ? Number(ds[ds.length - 1 - pos]) : 0;
+      const carry = Math.floor(((d % Math.pow(10, pos)) * q) / Math.pow(10, pos));
+      const tot = dk * q + carry;
+      return `${dk} × ${q} = ${dk * q}${carry ? `, más ${carry} que te llevas = ${tot}` : ""}. La cifra de las ${placeName(pos)} es la última de ${tot}.`;
+    }
+
+    // Ayuda progresiva: 1.er error = revisar, 2.º = pista, 3.º y siguientes = explicación concreta.
+    function hintFor(cur, spec, attempt, value){
+      if (attempt <= 1) return "Revisa la operación e inténtalo otra vez.";
+      const m = cur.model, st = spec.st, d = m.divisor, hard = attempt >= 3, v = Number(value);
+      switch (spec.role){
+        case "q":
+          if (spec.kind !== "normal")
+            return hard ? `${st.partial} es menor que ${d}, así que el ${d} cabe 0 veces: escribe 0.`
+                        : `Pregúntate: ¿cabe el ${d} en ${st.partial}? Si no cabe ni una vez, ¿qué cifra va en el cociente?`;
+          if (!hard) return `Busca en la tabla del ${d} un número que se acerque a ${st.partial} sin pasarse.`;
+          return v * d > st.partial
+            ? `${d} × ${v} = ${v * d}, y se pasa de ${st.partial}. Prueba con una cifra menor.`
+            : `${d} × ${v} = ${v * d}. Al restar ${st.partial} − ${v * d} quedan ${st.partial - v * d}, que es mayor o igual que ${d}: aún cabe otra vez. Prueba con una cifra mayor.`;
+        case "p":
+          return hard ? carryHint(d, st.q, spec.pos)
+                      : `Multiplica ${d} × ${st.q}. Ahora escribe la cifra de las ${placeName(spec.pos)}.`;
+        case "r":
+          if (!hard) return cur.sub === "result"
+            ? `Calcula ${d} × ${st.q} y réstalo de ${st.partial}. Escribe la cifra de las ${placeName(spec.pos)}.`
+            : `Resta ${st.partial} − ${st.prod}. Escribe la cifra de las ${placeName(spec.pos)}.`;
+          return `Piensa: ¿cuánto le falta a ${st.prod} para llegar a ${st.partial}? Recuerda que el resto debe ser menor que ${d}.`;
+        case "down":
+          return hard ? `Toca bajar la cifra que ocupa el lugar ${st.i + 2} del dividendo, contando desde la izquierda.`
+                      : `Mira el dividendo ${m.dividendStr}: baja la cifra que viene justo después de la última que has usado.`;
+      }
+      return "Inténtalo otra vez.";
+    }
+
+    function ariaLabelFor(spec, cur){
+      const k = spec.step - cur.model.startIndex + 1;
+      return {
+        q: `Cociente, cifra ${spec.col + 1}`,
+        p: `Producto del paso ${k}, cifra de las ${placeName(spec.pos)}`,
+        r: `Resultado de la resta del paso ${k}, cifra de las ${placeName(spec.pos)}`,
+        down: `Cifra que se baja en el paso ${k}`
+      }[spec.role];
+    }
+
+    /* ====================== CONSTRUCCIÓN DEL DIBUJO ====================== */
+    function fitCells(){
+      const layout = $("#divisionArea .layout");
+      if (!layout) return;
+      const cols = Number(layout.dataset.cols);
+      const avail = $("#divisionWrap").clientWidth - 24 - 14 - 20;
+      const size = clamp(Math.floor(avail / (cols * 1.16)), 40, 66);
+      layout.style.setProperty("--cell", size + "px");
+      layout.style.setProperty("--gap", Math.round(size * 0.16) + "px");
+    }
+
+    function makeInput(spec, cur){
+      const inp = el("input", "workinp");
+      inp.type = "text";
+      oneDigit(inp);
+      inp.disabled = true;
+      inp.dataset.role = spec.role;
+      inp.setAttribute("aria-label", ariaLabelFor(spec, cur));
+      inp.addEventListener("input", () => onCellInput(inp));
+      cur.inputs.set(spec, inp);
+      cur.specOf.set(inp, spec);
+      return inp;
+    }
+
+    function renderDivision(cur){
+      const { model, plan } = cur;
+      const n = model.digits.length;
+      const area = $("#divisionArea");
+      area.innerHTML = "";
+
+      const layout = el("div", "layout");
+      const m = model.divisorStr.length;
+      const qCells = plan.quotient.length;
+      const rightCols = Math.max(m, qCells);
+      layout.dataset.cols = String(plan.leftCols + rightCols);
+
+      const leftGrid = el("div", "leftGrid");
+      leftGrid.style.gridTemplateColumns = `repeat(${plan.leftCols}, var(--cell))`;
+      const rightGrid = el("div", "rightGrid");
+      rightGrid.style.gridTemplateColumns = `repeat(${rightCols}, var(--cell))`;
+      layout.append(leftGrid, el("div", "vbar"), rightGrid);
+      area.appendChild(layout);
+
+      leftGrid.appendChild(el("div", "cell", ""));
+      for (let i = 0; i < n; i++){
+        const c = el("div", "cell" + (i <= model.startIndex ? " startdigit" : ""), String(model.digits[i]));
+        leftGrid.appendChild(c);
+      }
+
+      for (const row of plan.rows){
+        for (let c = 0; c < plan.leftCols; c++){
+          const cell = row[c];
+          if (!cell){ leftGrid.appendChild(el("div", "cell", "")); continue; }
+          if (cell.type === "minus"){ leftGrid.appendChild(el("div", "minus", "−")); continue; }
+          const wrap = el("div", "cell");
+          if (cell.type === "line") wrap.appendChild(el("div", "uline" + (cell.faint ? " faint" : "")));
+          else wrap.appendChild(makeInput(cell.spec, cur));
+          leftGrid.appendChild(wrap);
+        }
+      }
+
+      for (let c = 0; c < rightCols; c++) rightGrid.appendChild(el("div", "cell", c < m ? model.divisorStr[c] : ""));
+      for (let c = 0; c < rightCols; c++){
+        const cell = el("div", "cell");
+        if (c < m) cell.appendChild(el("div", "divisorLine"));
+        rightGrid.appendChild(cell);
+      }
+      for (let c = 0; c < rightCols; c++){
+        const cell = el("div", "cell");
+        if (c < qCells) cell.appendChild(makeInput(plan.quotient[c], cur));
+        rightGrid.appendChild(cell);
+      }
+      fitCells();
+    }
+
+    /* ====================== FLUJO DE UNA DIVISIÓN ====================== */
+    function startExercise(dividend, divisor, mode){
+      const model = computeDivision(dividend, divisor);
+      const sub = $("#workMode").value;
+      const plan = buildPlan(model, sub);
+      S.cur = {
+        mode, model, plan, sub,
+        order: plan.order, idx: 0,
+        inputs: new Map(), specOf: new Map(), attempts: new Map(),
+        errors: 0, startedAt: Date.now(), elapsed: 0,
+        finished: false, solutionShown: false, key: dividend + ":" + divisor
+      };
+      $("#checkBox").hidden = true;
+      $("#divisionWrap").classList.remove("done");
+      setHelp("");
+      $("#mood").textContent = "¡Vamos a por ello!";
+      $("#mood").hidden = mode === "exam";
+      renderDivision(S.cur);
+      unlockNext();
+      updateGuide();
+      refreshUI();
+    }
+
+    function unlockNext(){
+      const cur = S.cur;
+      if (!cur || cur.idx >= cur.order.length) return;
+      document.querySelectorAll(".workinp.current").forEach(i => i.classList.remove("current"));
+      const inp = cur.inputs.get(cur.order[cur.idx]);
+      inp.disabled = false;
+      inp.classList.add("current");
+      inp.focus();
+    }
+
+    function onCellInput(inp){
+      const cur = S.cur;
+      if (!cur || cur.finished) return;
+      const spec = cur.specOf.get(inp);
+      if (spec !== cur.order[cur.idx]) return;
+
+      clearTimeout(inp._badTimer);
+      const val = String(inp.value || "").trim();
+      if (val === ""){ inp.classList.remove("bad"); return; }
+
+      if (val === spec.expected){
+        inp.classList.remove("bad", "current");
+        inp.classList.add("ok");
+        inp.disabled = true;
+        setHelp("");
+        maybeMood(true);
+        cur.idx++;
+        if (cur.idx >= cur.order.length) completeExercise(false);
+        else { unlockNext(); updateGuide(); }
+        return;
+      }
+
+      const attempt = (cur.attempts.get(spec) || 0) + 1;
+      cur.attempts.set(spec, attempt);
+      if (attempt === 1) cur.errors++;
+      inp.classList.add("bad");
+      maybeMood(false);
+      if (S.mode !== "exam") setHelp(hintFor(cur, spec, attempt, val));
+      updateStats();
+      inp._badTimer = setTimeout(() => {
+        inp.classList.remove("bad");
+        if (inp.value === val && !inp.disabled){ inp.value = ""; inp.focus(); }
+      }, 700);
+    }
+
+    function updateGuide(){
+      const cur = S.cur;
+      if (!cur) return;
+      const total = cur.order.length;
+      const k = Math.min(cur.idx + 1, total);
+      const done = cur.finished ? total : cur.idx;
+      $("#progressText").textContent = cur.finished ? `Completado (${total} de ${total})` : `Paso ${k} de ${total}`;
+      $("#progressFill").style.width = Math.round(done / total * 100) + "%";
+      if (!cur.finished) setGuide(instructionFor(cur, cur.order[cur.idx]));
+    }
+
+    function completeExercise(viaSolution){
+      const cur = S.cur;
+      cur.finished = true;
+      cur.solutionShown = viaSolution;
+      cur.elapsed = Date.now() - cur.startedAt;
+      document.querySelectorAll(".workinp.current").forEach(i => i.classList.remove("current"));
+      setHelp("");
+
+      const m = cur.model;
+      const q = Number(m.quotient);
+      const holds = Number(m.dividendStr) === m.divisor * q + m.remainder && m.remainder < m.divisor;
+      const box = $("#checkBox");
+      box.innerHTML =
+        `<div class="eq">DIVIDENDO = DIVISOR × COCIENTE + RESTO</div>` +
+        `<div class="eqNum"><b>${m.dividendStr}</b> = <b>${m.divisor}</b> × <b>${q}</b> + <b>${m.remainder}</b></div>` +
+        `<div>${holds ? "✔" : "⚠"} El resto (<b>${m.remainder}</b>) es menor que el divisor (<b>${m.divisor}</b>)` +
+        `${m.remainder === 0 ? ": la división es <b>exacta</b>." : "."}</div>`;
+      box.hidden = false;
+
+      if (viaSolution){
+        setGuide("<strong>Solución mostrada.</strong> Mírala con calma y fíjate en cada paso.");
+        $("#mood").textContent = "Mírala con calma";
+      } else {
+        setGuide("<strong>¡Terminado!</strong> Has completado la división.");
+        $("#divisionWrap").classList.add("done");
+        if (S.mode !== "exam") $("#mood").textContent = cur.errors === 0 ? "¡Excelente trabajo!" : "¡Bien hecho! Cada error ayuda a aprender.";
+      }
+      updateGuide();
+
+      if (S.mode === "practice" || S.mode === "exam"){
+        S.session.done++;
+        if (!viaSolution && cur.errors === 0) S.session.correct++;
+        S.session.errors += cur.errors;
+        S.session.ms += cur.elapsed;
+        if (S.mode === "practice" && !viaSolution) S.practiceByLevel[Number($("#level").value)]++;
+      }
+      if (S.mode === "exam"){
+        S.exam.results.push({ dividend: m.dividendStr, divisor: m.divisor, correct: cur.errors === 0, errors: cur.errors, ms: cur.elapsed });
+      }
+      updateStats();
+      refreshUI();
+    }
+
+    function showSolution(){
+      const cur = S.cur;
+      if (!cur || cur.finished || S.mode === "exam") return;
+      for (const spec of cur.order){
+        const inp = cur.inputs.get(spec);
+        clearTimeout(inp._badTimer);
+        inp.value = spec.expected;
+        inp.classList.remove("bad", "current");
+        inp.classList.add("ok");
+        inp.disabled = true;
+      }
+      cur.idx = cur.order.length;
+      completeExercise(true);
+    }
+
+    /* ====================== PLANTILLA MANUAL (modalidad 1) ====================== */
+    function levelDefaults(){
+      const lv = LEVELS[Number($("#level").value)];
+      return { dv: lv.divLens[0], dd: lv.ddLens[lv.ddLens.length - 1] };
+    }
+    function buildDigitInputs(dLen, vLen){
+      const def = levelDefaults();
+      dLen = dLen || Number($("#dividendLen").value) || def.dd;
+      vLen = vLen || Number($("#divisorLen").value) || def.dv;
+      const A = $("#dividendInputs"), B = $("#divisorInputs");
+      A.innerHTML = ""; B.innerHTML = "";
+      for (let i = 0; i < dLen; i++){
+        const inp = el("input", "digit");
+        inp.type = "text"; inp.placeholder = "0";
+        inp.setAttribute("aria-label", `Dividendo, cifra ${i + 1}`);
+        oneDigit(inp); A.appendChild(inp);
+      }
+      for (let i = 0; i < vLen; i++){
+        const inp = el("input", "digit");
+        inp.type = "text"; inp.placeholder = "0";
+        inp.setAttribute("aria-label", `Divisor, cifra ${i + 1}`);
+        oneDigit(inp); B.appendChild(inp);
+      }
+    }
+    function clearExercise(){
+      S.cur = null;
+      $("#divisionArea").innerHTML = "";
+      $("#checkBox").hidden = true;
+      $("#divisionWrap").classList.remove("done");
+      setHelp("");
+      $("#progressText").textContent = "Paso 0";
+      $("#progressFill").style.width = "0%";
+      $("#timer").textContent = "";
+    }
+
+    function getNumbers(){
+      const A = [...$("#dividendInputs").querySelectorAll("input")];
+      const B = [...$("#divisorInputs").querySelectorAll("input")];
+      if (A.some(i => !i.value) || B.some(i => !i.value)) return { ok: false, msg: "Rellena todas las casillas del dividendo y del divisor." };
+      const dividend = readDigits($("#dividendInputs"));
+      const divisor = readDigits($("#divisorInputs"));
+      if (dividend[0] === "0") return { ok: false, msg: "El dividendo no debería empezar por 0." };
+      if (divisor[0] === "0") return { ok: false, msg: "El divisor no puede empezar por 0." };
+      return { ok: true, dividend, divisor };
+    }
+
+    function generateWithSettings(avoid, progress){
+      return generateExercise({
+        level: Number($("#level").value),
+        divisorLen: Number($("#divisorLen").value),
+        dividendLen: Number($("#dividendLen").value),
+        kind: $("#kind").value,
+        avoid, progress
+      });
+    }
+    function rememberKey(key){
+      S.recentKeys.push(key);
+      if (S.recentKeys.length > 6) S.recentKeys.shift();
+    }
+
+    function startManual(){
+      if (!confirmDiscard()) return;
+      const data = getNumbers();
+      if (!data.ok){ clearExercise(); setGuide(`<strong>Atención:</strong> ${data.msg}`); refreshUI(); return; }
+      startExercise(data.dividend, data.divisor, "learn");
+    }
+    function randomLearn(){
+      if (!confirmDiscard()) return;
+      const ex = generateWithSettings(new Set(S.recentKeys), 0);
+      rememberKey(ex.key);
+      clearExercise();
+      buildDigitInputs(ex.dividend.length, ex.divisor.length);
+      ex.dividend.split("").forEach((ch, i) => $("#dividendInputs").children[i].value = ch);
+      ex.divisor.split("").forEach((ch, i) => $("#divisorInputs").children[i].value = ch);
+      setGuide("<strong>Ejercicio listo.</strong> Pulsa <strong>Empezar</strong>.");
+      refreshUI();
+    }
+    function newPractice(){
+      if (!confirmDiscard()) return;
+      const level = Number($("#level").value);
+      const ex = generateWithSettings(new Set(S.recentKeys), S.practiceByLevel[level]);
+      rememberKey(ex.key);
+      startExercise(ex.dividend, ex.divisor, "practice");
+    }
+
+    /* ====================== PRUEBA ====================== */
+    function startExam(){
+      if (S.exam && !S.exam.done) return;
+      if (!confirmDiscard()) return;
+      S.exam = {
+        total: Number($("#examCount").value), level: Number($("#level").value),
+        index: 0, results: [], used: new Set(), t0: Date.now(), done: false
+      };
+      $("#examResults").hidden = true;
+      nextExamExercise();
+    }
+    function nextExamExercise(){
+      const e = S.exam;
+      e.index++;
+      const ex = generateWithSettings(e.used, 0);
+      e.used.add(ex.key);
+      startExercise(ex.dividend, ex.divisor, "exam");
+    }
+    function finishExam(){
+      const e = S.exam;
+      e.done = true;
+      e.ms = Date.now() - e.t0;
+      const correct = e.results.filter(r => r.correct).length;
+      const errors = e.results.reduce((a, r) => a + r.errors, 0);
+      const pct = Math.round(correct / e.total * 100);
+      const score = Math.round(correct / e.total * 100) / 10;
+      S.session.tests.push({ n: S.session.tests.length + 1, level: e.level, total: e.total, correct, errors, pct, score, ms: e.ms });
+
+      let msg;
+      if (pct === 100) msg = "¡Perfecto! Dominas la división tradicional. ¡Enhorabuena!";
+      else if (pct >= 80) msg = "¡Muy bien! Estás muy cerca de dominarlo. Repasa los pasos donde fallaste.";
+      else if (pct >= 50) msg = "¡Buen trabajo! Vas por buen camino. Practica un poco más y subirás tu nota.";
+      else msg = "No pasa nada: equivocarse es parte de aprender. Repasa en «Aprende a dividir» y vuelve a intentarlo.";
+
+      const rows = e.results.map((r, i) =>
+        `<tr><td>${i + 1}</td><td>${r.dividend} : ${r.divisor}</td><td>${r.correct ? '<span class="tag-ok">Sin fallos</span>' : '<span class="tag-bad">' + r.errors + (r.errors === 1 ? " error" : " errores") + "</span>"}</td><td>${fmtTime(r.ms)}</td></tr>`).join("");
+      const box = $("#examResults");
+      box.innerHTML =
+        `<h2>Resultado de la prueba</h2>` +
+        `<div class="bigScore">${score.toString().replace(".", ",")} / 10</div>` +
+        `<p><strong>${correct}</strong> de ${e.total} divisiones sin fallos · <strong>${e.total - correct}</strong> con algún error · ` +
+        `<strong>${errors}</strong> errores en total · <strong>${pct} %</strong> de aciertos · tiempo ${fmtTime(e.ms)}</p>` +
+        `<p><strong>${msg}</strong></p>` +
+        `<table class="res"><thead><tr><th>#</th><th>División</th><th>Resultado</th><th>Tiempo</th></tr></thead><tbody>${rows}</tbody></table>` +
+        `<div class="actions"><button class="btn btn-primary" id="btnRepeatExam" type="button">Repetir la prueba</button>` +
+        `<button class="btn" id="btnToLearn" type="button">Ir a «Aprende a dividir»</button></div>`;
+      box.hidden = false;
+      $("#btnRepeatExam").addEventListener("click", startExam);
+      $("#btnToLearn").addEventListener("click", () => setMode("learn"));
+
+      clearExercise();
+      setGuide("<strong>Prueba terminada.</strong> Mira tu resultado más abajo.");
+      updateStats();
+      refreshUI();
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function abortExam(){
+      if (!S.exam || S.exam.done) return;
+      if (!confirm("Si abandonas la prueba se perderá. ¿Quieres abandonarla?")) return;
+      S.exam = null;
+      clearExercise();
+      setGuide("Prueba abandonada. Pulsa <strong>Empezar la prueba</strong> para intentarlo de nuevo.");
+      refreshUI();
+    }
+
+    function onNext(){
+      if (S.mode === "practice") return newPracticeAfterFinish();
+      if (S.mode === "exam" && S.exam){
+        if (S.exam.index >= S.exam.total) finishExam();
+        else nextExamExercise();
+      }
+    }
+    function newPracticeAfterFinish(){ newPractice(); }
+
+    /* ====================== MODALIDADES Y UI ====================== */
+    const INTROS = {
+      learn: "Aprende el algoritmo con ayuda: escribe tu propia división o genera una, y te guiaré paso a paso.",
+      practice: "Consolida lo aprendido: elige la dificultad y practica con divisiones automáticas.",
+      exam: "Resuelve una serie de divisiones sin ayudas y consigue tu puntuación."
+    };
+
+    function hasProgress(){
+      if (S.exam && !S.exam.done) return true;
+      return !!(S.cur && !S.cur.finished && S.cur.idx > 0);
+    }
+    function confirmDiscard(){
+      if (!hasProgress()) return true;
+      const ok = confirm(S.exam && !S.exam.done
+        ? "Estás haciendo una prueba. Si continúas, se perderá. ¿Continuar?"
+        : "Tienes una división a medias. Si continúas, se perderá lo que has escrito. ¿Continuar?");
+      if (ok && S.exam && !S.exam.done) S.exam = null;
+      return ok;
+    }
+
+    function playEnter(){
+      document.querySelectorAll(".config, .workspace").forEach(n => {
+        n.classList.remove("enter");
+        void n.offsetWidth;
+        n.classList.add("enter");
+      });
+    }
+
+    function setMode(mode){
+      if (mode !== S.mode && !confirmDiscard()) return;
+      const changed = mode !== S.mode;
+      S.mode = mode;
+      document.body.dataset.mode = mode;
+      if (changed){
+        clearExercise();
+        if (S.exam && S.exam.done) S.exam = null;
+        $("#examResults").hidden = true;
+        $("#mood").hidden = mode === "exam";
+        playEnter();
+      }
+      document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.mode === mode)));
+      $("#modeIntro").textContent = INTROS[mode];
+      if (mode === "learn"){
+        if (!$("#dividendInputs").children.length) buildDigitInputs();
+        if (changed) setGuide("<strong>Paso 0:</strong> escribe el dividendo y el divisor (o pulsa <strong>Aleatorio</strong>) y después <strong>Empezar</strong>.");
+      } else if (mode === "practice"){
+        if (changed) newPractice();
+      } else if (changed){
+        setGuide("Elige el nivel y el número de divisiones y pulsa <strong>Empezar la prueba</strong>. <strong>No habrá ayudas.</strong>");
+      }
+      refreshUI();
+    }
+
+    function refreshUI(){
+      document.querySelectorAll("[data-modes]").forEach(n => {
+        n.hidden = !n.dataset.modes.split(" ").includes(S.mode);
+      });
+      const examOn = !!(S.exam && !S.exam.done);
+      $("#btnStartExam").hidden = S.mode !== "exam" || examOn;
+      $("#btnAbortExam").hidden = S.mode !== "exam" || !examOn;
+      document.querySelectorAll(".fields select").forEach(s => s.disabled = examOn);
+      $("#btnRandom").textContent = S.mode === "practice" ? "Nueva división" : "Aleatorio";
+      $("#btnShowSolution").disabled = !S.cur || S.cur.finished;
+
+      const next = $("#btnNext");
+      const showNext = !!S.cur && S.cur.finished && (S.mode === "exam" || S.mode === "practice");
+      next.hidden = !showNext;
+      if (showNext){
+        next.textContent = S.mode === "practice" ? "Siguiente ejercicio"
+          : (S.exam && S.exam.index >= S.exam.total ? "Ver resultados" : "Siguiente división");
+        next.focus();
+      }
+      $("#levelInfo").textContent = `Nivel ${$("#level").value}: ${LEVELS[$("#level").value].info}`;
+      updateTimer();
+    }
+
+    function updateStats(){
+      const s = S.session;
+      const live = (S.cur && !S.cur.finished && S.mode !== "learn") ? S.cur.errors : 0;
+      $("#stDone").textContent = s.done;
+      $("#stOk").textContent = s.correct;
+      $("#stErr").textContent = s.errors + live;
+      $("#stPct").textContent = s.done ? Math.round(s.correct / s.done * 100) + " %" : "–";
+      $("#stTime").textContent = fmtTime(s.ms);
+      $("#testHistoryBox").hidden = !s.tests.length;
+      $("#testHistory").innerHTML = s.tests.map(t =>
+        `<li>Prueba ${t.n} (nivel ${t.level}): ${t.correct}/${t.total} sin fallos · ${t.pct} % · nota ${String(t.score).replace(".", ",")} · tiempo ${fmtTime(t.ms)}</li>`).join("");
+    }
+
+    function updateTimer(){
+      const t = $("#timer");
+      const cur = S.cur;
+      if (!cur || S.mode === "learn"){ t.textContent = ""; return; }
+      const ms = cur.finished ? cur.elapsed : Date.now() - cur.startedAt;
+      const tag = (S.mode === "exam" && S.exam && !S.exam.done) ? `División ${S.exam.index}/${S.exam.total} · ` : "";
+      t.textContent = `${tag}Tiempo ${fmtTime(ms)}`;
+    }
+    setInterval(updateTimer, 1000);
+
+    /* ====================== EVENTOS ====================== */
+    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setMode(t.dataset.mode)));
+
+    $("#btnBuild").addEventListener("click", () => {
+      if (!confirmDiscard()) return;
+      clearExercise(); buildDigitInputs();
+      setGuide("<strong>Paso 0:</strong> escribe el dividendo y el divisor y pulsa <strong>Empezar</strong>.");
+      refreshUI();
+    });
+    $("#btnRandom").addEventListener("click", () => S.mode === "practice" ? newPractice() : randomLearn());
+    $("#btnStart").addEventListener("click", startManual);
+    $("#btnShowSolution").addEventListener("click", showSolution);
+    $("#btnResetAll").addEventListener("click", () => {
+      if (!confirmDiscard()) return;
+      clearExercise(); buildDigitInputs();
+      setGuide("<strong>Paso 0:</strong> escribe el dividendo y el divisor y pulsa <strong>Empezar</strong>.");
+      refreshUI();
+    });
+    $("#btnStartExam").addEventListener("click", startExam);
+    $("#btnAbortExam").addEventListener("click", abortExam);
+    $("#btnNext").addEventListener("click", onNext);
+    $("#btnClearStats").addEventListener("click", () => {
+      if (!confirm("¿Borrar todos los resultados de esta sesión?")) return;
+      S.session = { done: 0, correct: 0, errors: 0, ms: 0, tests: [] };
+      updateStats();
+    });
+
+    // Cambiar «qué quieres escribir» rehace la división actual (con aviso si había progreso)
+    $("#workMode").addEventListener("change", () => {
+      const sel = $("#workMode");
+      if (S.cur && !S.cur.finished){
+        if (S.cur.idx > 0 && !confirm("Se reiniciará la división actual para cambiar el tipo de resta. ¿Continuar?")){
+          sel.value = S.lastWorkMode; return;
+        }
+        S.lastWorkMode = sel.value;
+        startExercise(S.cur.model.dividendStr, S.cur.model.divisorStr, S.mode);
+        return;
+      }
+      S.lastWorkMode = sel.value;
+    });
+    $("#level").addEventListener("change", refreshUI);
+    window.addEventListener("resize", fitCells);
+
+    buildDigitInputs();
+    setMode("learn");
+    updateStats();
+    setGuide("<strong>Paso 0:</strong> escribe el dividendo y el divisor (o pulsa <strong>Aleatorio</strong>) y después <strong>Empezar</strong>.");
+  </script>
+</body>
+</html>
